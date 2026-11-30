@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="A community catalogue for Minecraft Bedrock add-ons, packs and worlds. Browse real uploads from community creators.">
+  <title>BlockVault — Bedrock Community</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#explore" aria-label="BlockVault home">
+        <span class="brand-mark" aria-hidden="true">BV</span>
+        <span class="brand-copy"><strong>BlockVault</strong><small>BEDROCK COMMUNITY</small></span>
+      </a>
+
+      <div class="sidebar-section">
+        <p class="section-label">DISCOVER</p>
+        <button class="nav-link active" data-page="explore"><span class="nav-symbol">⌕</span> Explore</button>
+        <button class="nav-link" data-page="categories"><span class="nav-symbol">▦</span> Categories</button>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">YOUR LIBRARY</p>
+        <button class="nav-link auth-required" data-page="favorites"><span class="nav-symbol">♡</span> Saved uploads</button>
+        <button class="nav-link auth-required" data-page="mine"><span class="nav-symbol">▤</span> My uploads</button>
+        <button class="nav-link auth-required" data-page="upload"><span class="nav-symbol">＋</span> Upload a project</button>
+      </div>
+
+      <div class="sidebar-section admin-nav hidden" id="adminNav">
+        <p class="section-label">MODERATION</p>
+        <button class="nav-link" data-page="admin"><span class="nav-symbol">⚑</span> Review queue</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="note-mark">◇</span>
+          <strong>Made for creators.</strong>
+          <p>Share Bedrock projects with the community. Uploads are reviewed before they appear publicly.</p>
+        </div>
+        <a class="sidebar-footer" href="https://www.minecraft.net/" target="_blank" rel="noreferrer">Minecraft official site ↗</a>
+        <span class="sidebar-version">BlockVault · self-hosted community</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span>COMMUNITY</span><span class="crumb-slash">/</span><strong id="currentCrumb">EXPLORE</strong></div>
+        <div class="topbar-actions">
+          <span class="online-label"><i></i> COMMUNITY CATALOGUE</span>
+          <div id="accountActions" class="account-actions">
+            <button class="button button-quiet" id="loginButton">Sign in</button>
+            <button class="button button-primary button-small" id="registerButton">Create account</button>
+          </div>
+          <div id="accountMenu" class="account-menu hidden">
+            <button class="account-chip" id="accountChip"><span class="avatar" id="accountAvatar">?</span><span id="accountName">Account</span><span class="chevron">⌄</span></button>
+            <div class="account-dropdown hidden" id="accountDropdown">
+              <button data-page="profile">Your profile</button>
+              <button data-page="mine">Your uploads</button>
+              <button id="logoutButton" class="danger-text">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page-view active" id="page-explore">
+          <div class="hero-panel">
+            <div class="hero-content">
+              <div class="eyebrow"><span class="eyebrow-dot"></span> THE BEDROCK CREATOR COMMUNITY</div>
+              <h1>Find your next<br><span>world-changing</span> add-on.</h1>
+              <p>Browse community-uploaded add-ons, resource packs, worlds and tools for Minecraft Bedrock Edition.</p>
+              <div class="hero-actions">
+                <button class="button button-primary" data-page="categories">Browse categories <span>↗</span></button>
+                <button class="button button-outline" data-page="upload">Share your project <span>＋</span></button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+              <div class="art-cube cube-back"></div><div class="art-cube cube-front"><span>BV</span></div>
+              <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div>
+              <div class="art-tag">BEDROCK<br>PROJECTS</div>
+            </div>
+            <div class="hero-footnote">CHECK CREATOR-REPORTED COMPATIBILITY DETAILS</div>
+          </div>
+
+          <div class="section-heading-row">
+            <div><div class="eyebrow muted-eyebrow">COMMUNITY LIBRARY</div><h2>Explore uploads</h2><p class="section-subtitle">Real projects shared by BlockVault creators.</p></div>
+            <button class="text-button" data-page="categories">View categories <span>→</span></button>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search add-ons, worlds, creators..." autocomplete="off"><kbd>/</kbd></label>
+            <select id="sortSelect" class="select-control" aria-label="Sort uploads">
+              <option value="newest">Newest first</option>
+              <option value="downloads">Most downloaded</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </div>
+          <div class="category-pills" id="categoryPills"></div>
+          <div id="exploreGrid" class="mod-grid" aria-live="polite"></div>
+          <div class="pagination" id="explorePagination"></div>
+        </section>
+
+        <section class="page-view" id="page-categories">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">FIND YOUR BUILD</div><h1>Browse categories</h1><p>Choose a project type to explore matching community uploads.</p></div>
+          <div id="categoryGrid" class="category-grid"></div>
+        </section>
+
+        <section class="page-view" id="page-upload">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>Upload a project</h1><p>Share a Bedrock package with the community. New uploads enter the moderation queue before publishing.</p></div>
+          <div class="form-layout">
+            <form id="uploadForm" class="panel form-panel">
+              <div class="form-section-title"><span class="step-number">01</span><div><h2>Project details</h2><p>Tell players what your upload does.</p></div></div>
+              <label class="field-label" for="uploadTitle">Project title <span>Required</span></label>
+              <input class="text-input" id="uploadTitle" name="title" maxlength="90" minlength="3" required placeholder="e.g. A title for your add-on">
+              <label class="field-label" for="uploadDescription">Description <span>Required · 20–5,000 characters</span></label>
+              <textarea class="text-area" id="uploadDescription" name="description" minlength="20" maxlength="5000" rows="6" required placeholder="Explain what the project changes, how to use it, and any known requirements."></textarea>
+              <div class="field-grid">
+                <div><label class="field-label" for="uploadCategory">Category <span>Required</span></label><select id="uploadCategory" name="category" class="text-input" required></select></div>
+                <div><label class="field-label" for="uploadGameVersion">Bedrock version <span>Optional</span></label><input class="text-input" id="uploadGameVersion" name="gameVersion" maxlength="60" placeholder="Creator-reported version"></div>
+              </div>
+              <label class="field-label" for="uploadPackVersion">Project version <span>Optional</span></label>
+              <input class="text-input" id="uploadPackVersion" name="packVersion" maxlength="40" placeholder="e.g. 1.0.0">
+
+              <div class="form-divider"></div>
+              <div class="form-section-title"><span class="step-number">02</span><div><h2>Package file</h2><p>Upload the package players will download.</p></div></div>
+              <label class="upload-dropzone" id="dropzone" for="packageFile">
+                <span class="upload-cloud">⇧</span><strong>Choose a package file</strong><span>or drag and drop it here</span><small>.mcpack · .mcaddon · .mcworld · .zip</small>
+                <input type="file" id="packageFile" name="package" accept=".mcpack,.mcaddon,.mcworld,.zip" required>
+                <span class="selected-file hidden" id="selectedFile"></span>
+              </label>
+              <p class="form-hint" id="uploadLimitText">Package files are checked as ZIP archives. Upload size limit is set by the site administrator.</p>
+              <label class="check-row"><input type="checkbox" id="rightsConfirm" required><span>I created this project or have permission to share this file. I have checked that the upload does not contain malware or content that breaks the community rules.</span></label>
+              <button class="button button-primary button-wide" type="submit" id="uploadSubmit">Submit for review <span>→</span></button>
+              <div class="form-feedback" id="uploadFeedback" role="status"></div>
+            </form>
+            <aside class="panel side-info-panel">
+              <div class="info-icon">i</div><h3>Before you upload</h3>
+              <ul><li>Only upload files you own or have permission to distribute.</li><li>Use an accurate title and describe what the package changes.</li><li>Do not include executables, password-protected archives or unrelated files.</li><li>Uploads stay private until a moderator approves them.</li></ul>
+              <div class="info-callout"><strong>Important</strong><p>BlockVault checks the archive structure and file paths. That does not prove that a mod is safe, compatible or malware-free. Players should only download content they trust.</p></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page-view" id="page-mine">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>My uploads</h1><p>Track moderation status and manage the projects you have submitted.</p></div>
+          <div id="mineList" class="stack-list"></div>
+        </section>
+
+        <section class="page-view" id="page-favorites">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">YOUR LIBRARY</div><h1>Saved uploads</h1><p>Published projects you have saved for later.</p></div>
+          <div id="favoritesGrid" class="mod-grid"></div>
+        </section>
+
+        <section class="page-view" id="page-profile">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR PROFILE</div><h1>Your profile</h1><p>Manage the public information shown on your creator page.</p></div>
+          <form id="profileForm" class="panel profile-panel">
+            <div class="profile-avatar" id="profileAvatar">?</div>
+            <div class="profile-fields"><label class="field-label" for="profileUsername">Username</label><input id="profileUsername" class="text-input" disabled><label class="field-label" for="profileEmail">Email</label><input id="profileEmail" class="text-input" disabled><label class="field-label" for="profileBio">Creator bio</label><textarea id="profileBio" class="text-area" rows="4" maxlength="500" placeholder="Tell the community about the projects you make."></textarea><button class="button button-primary" type="submit">Save bio</button><div id="profileFeedback" class="form-feedback" role="status"></div></div>
+          </form>
+          <div class="section-heading-row profile-public-heading"><div><h2>Public creator page</h2><p class="section-subtitle">Your published uploads appear on this page.</p></div><button class="button button-outline" id="copyProfileLink">Copy profile link</button></div>
+        </section>
+
+        <section class="page-view" id="page-creator" aria-live="polite"></section>
+        <section class="page-view" id="page-admin">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">SITE MANAGEMENT</div><h1>Moderation queue</h1><p>Review submitted package files before making them public.</p></div>
+          <div class="admin-stats" id="adminStats"></div>
+          <div class="section-heading-row"><div><h2>Pending uploads</h2><p class="section-subtitle">Check the file and description before approving.</p></div><button class="button button-outline" id="refreshAdmin">Refresh queue</button></div>
+          <div id="adminQueue" class="stack-list"></div>
+          <div class="section-heading-row admin-reports-heading"><div><h2>Open reports</h2><p class="section-subtitle">Community-submitted reports about published uploads.</p></div></div>
+          <div id="adminReports" class="stack-list"></div>
+        </section>
+
+        <footer class="main-footer"><span>BlockVault is an independent community project.</span><span>Not affiliated with or endorsed by Mojang or Microsoft.</span><a href="https://www.minecraft.net/" target="_blank" rel="noreferrer">Minecraft.net ↗</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="authModal" role="presentation">
+    <section class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="modal-brand"><span class="brand-mark">BV</span><span>BLOCKVAULT</span></div>
+      <div class="eyebrow muted-eyebrow" id="authEyebrow">WELCOME BACK</div><h2 id="authTitle">Sign in to BlockVault</h2><p class="modal-subtitle" id="authSubtitle">Access your saved projects and creator studio.</p>
+      <form id="authForm">
+        <div id="registerFields" class="hidden"><label class="field-label" for="authUsername">Username</label><input class="text-input" id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="24"><label class="field-label" for="authEmail">Email</label><input class="text-input" id="authEmail" name="email" type="email" autocomplete="email" maxlength="254"></div>
+        <div id="loginFields"><label class="field-label" for="authIdentity">Email or username</label><input class="text-input" id="authIdentity" name="identity" autocomplete="username"></div>
+        <label class="field-label" for="authPassword">Password</label><input class="text-input" id="authPassword" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128">
+        <label class="check-row hidden" id="rulesCheck"><input type="checkbox" id="acceptedRules"><span>I have read the upload and community rules shown in the project README.</span></label>
+        <button class="button button-primary button-wide" type="submit" id="authSubmit">Sign in <span>→</span></button><div id="authFeedback" class="form-feedback" role="status"></div>
+      </form>
+      <p class="auth-switch"><span id="authSwitchText">New to BlockVault?</span> <button type="button" id="switchAuth">Create an account</button></p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="detailModal" role="presentation">
+    <section class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

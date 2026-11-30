@@ -1,0 +1,13 @@
+node_modules/
+.env
+.data/
+data/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.upload

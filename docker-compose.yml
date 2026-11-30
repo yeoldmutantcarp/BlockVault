@@ -1,0 +1,18 @@
+services:
+  blockvault:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in your environment}
+      DATA_DIR: /app/data
+      MAX_UPLOAD_MB: 50
+      TRUST_PROXY: "0"
+    volumes:
+      - blockvault_data:/app/data
+volumes:
+  blockvault_data:
