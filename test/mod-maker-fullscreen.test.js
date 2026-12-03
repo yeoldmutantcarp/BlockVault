@@ -30,8 +30,9 @@ test('the Forge toolbar has its own fullscreen control and receives fullscreen s
   assert.ok(maker.includes("event.key !== 'Escape'"));
 });
 
-test('fullscreen styling expands the embedded Maker to the full viewport', () => {
+test('fullscreen and mobile styling work across the full embedded Maker', () => {
   const css = read('public/styles.css');
+  const maker = read('public/mod-maker.html');
   assert.match(css, /\.mod-maker-frame:fullscreen/);
   assert.match(css, /\.maker-fullscreen-fallback/);
   assert.match(css, /body\.maker-fullscreen-active/);
