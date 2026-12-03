@@ -28,10 +28,7 @@ test('favourites, reviews, reports, public profiles and report moderation persis
       .attach('package', packageBuffer, { filename: 'community-pack.mcpack' })
       .expect(201);
 
-    environment.app.locals.db.prepare("UPDATE users SET role = 'admin' WHERE username = 'CommunityCreator'").run();
-    await creator.patch(`/api/admin/mods/${uploaded.body.item.id}/moderate`)
-      .set('x-csrf-token', creatorToken)
-      .send({ action: 'approve', note: '' }).expect(200);
+    assert.equal(uploaded.body.item.status, 'published');
 
     const player = request.agent(environment.app);
     const playerToken = await makeAccount(player, 'CommunityPlayer', 'player@community.test');
