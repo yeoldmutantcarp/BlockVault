@@ -29,6 +29,7 @@ test('favourites, reviews, reports, public profiles and report moderation persis
       .expect(201);
 
     assert.equal(uploaded.body.item.status, 'published');
+    environment.app.locals.db.prepare("UPDATE users SET role = 'admin' WHERE username = 'CommunityCreator'").run();
 
     const player = request.agent(environment.app);
     const playerToken = await makeAccount(player, 'CommunityPlayer', 'player@community.test');
