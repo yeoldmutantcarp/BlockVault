@@ -419,8 +419,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* Built-in BlockVault Mod Maker */
 .maker-connection-note {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
   margin: 0 0 13px;
   padding: 13px 16px;
   border: 1px solid rgba(165, 240, 110, .23);
@@ -430,7 +433,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   font-size: 12px;
   line-height: 1.55;
 }
+.maker-connection-copy { display: flex; flex: 1 1 420px; flex-direction: column; gap: 5px; min-width: 0; }
 .maker-connection-note strong { color: var(--mint); font-size: 12px; }
+.maker-fullscreen-outer { flex: 0 0 auto; white-space: nowrap; }
 .mod-maker-frame {
   display: block;
   width: 100%;
@@ -441,7 +446,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: #0b1117;
   box-shadow: var(--shadow);
 }
+.mod-maker-frame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.mod-maker-frame.maker-fullscreen-fallback {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+body.maker-fullscreen-active { overflow: hidden; }
+.maker-fullscreen-button { white-space: nowrap; }
 @media (max-width: 760px) {
   .mod-maker-frame { height: calc(100vh - 180px); min-height: 720px; border-radius: 12px; }
-  .maker-connection-note { font-size: 11px; }
+  .maker-connection-note { align-items: stretch; font-size: 11px; }
+  .maker-fullscreen-outer { width: 100%; }
 }

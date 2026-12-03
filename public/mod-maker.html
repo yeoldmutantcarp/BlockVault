@@ -9384,7 +9384,52 @@ render();
       toast('Your .mcaddon is ready. Review the upload details in BlockVault.');
     } catch (error) { toast(error.message || 'The add-on package could not be generated.'); }
   }
+  function setFullscreenButton(active) {
+    const button = document.querySelector('[data-action="maker-fullscreen"]');
+    if (!button) return;
+    button.textContent = active ? '↙ Exit full screen' : '⛶ Full screen';
+    button.setAttribute('aria-pressed', String(Boolean(active)));
+  }
+  function toggleMakerFullscreen() {
+    try {
+      const bridge = window.parent !== window ? window.parent.BlockVaultMaker : null;
+      if (bridge && typeof bridge.toggleFullscreen === 'function') {
+        bridge.toggleFullscreen();
+        return;
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.();
+        return;
+      }
+      const target = window.frameElement || document.documentElement;
+      const request = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (request) {
+        const result = request.call(target, { navigationUI: 'hide' });
+        if (result?.catch) result.catch(() => toast('Full screen is blocked by this browser.'));
+      } else {
+        toast('Full screen is not supported by this browser.');
+      }
+    } catch (error) {
+      toast('Could not open full screen: ' + (error.message || 'browser restriction'));
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    setFullscreenButton(Boolean(document.fullscreenElement));
+  });
   const actions = document.querySelector('.top-actions');
+  if (actions && !actions.querySelector('[data-action="maker-fullscreen"]')) {
+    const fullscreen = document.createElement('button');
+    fullscreen.type = 'button';
+    fullscreen.className = 'btn maker-fullscreen-button';
+    fullscreen.dataset.action = 'maker-fullscreen';
+    fullscreen.textContent = '⛶ Full screen';
+    fullscreen.title = 'Expand the entire Mod Maker to fill your screen';
+    fullscreen.setAttribute('aria-label', 'Toggle full screen Mod Maker');
+    fullscreen.setAttribute('aria-pressed', 'false');
+    fullscreen.addEventListener('click', toggleMakerFullscreen);
+    const exportButton = actions.querySelector('[data-action="export-addon"]');
+    actions.insertBefore(fullscreen, exportButton || null);
+  }
   if (actions && !actions.querySelector('[data-action="publish-blockvault"]')) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -9399,6 +9444,9 @@ render();
   window.addEventListener('message', (event) => {
     if (event.origin !== origin || event.source !== window.parent) return;
     if (event.data?.type === 'blockvault:request-forge-export') publishForgeProject();
+    if (event.data?.type === 'blockvault:fullscreen-state') {
+      setFullscreenButton(Boolean(event.data.active));
+    }
   });
 })();
 </script>

@@ -115,8 +115,11 @@
 
         <section class="page-view" id="page-maker">
           <div class="page-intro"><div class="eyebrow muted-eyebrow">BUILT INTO BLOCKVAULT</div><h1>Mod Maker</h1><p>Create Bedrock and Education add-ons with visual editors for blocks, items, entities, recipes, textures, models, animations, particles, sounds, loot, trades and scripts. Your draft is saved in this browser.</p></div>
-          <div class="maker-connection-note"><strong>Publish directly to BlockVault</strong><span>Use “Publish to BlockVault” inside the maker when your add-on is ready. The generated .mcaddon is transferred to the upload form so you can review its details before publishing.</span></div>
-          <iframe id="modMakerFrame" class="mod-maker-frame" src="/mod-maker.html" title="BlockVault built-in Minecraft Bedrock Mod Maker" referrerpolicy="same-origin"></iframe>
+          <div class="maker-connection-note">
+            <div class="maker-connection-copy"><strong>Publish directly to BlockVault</strong><span>Use “Publish to BlockVault” inside the maker when your add-on is ready. The generated .mcaddon is transferred to the upload form so you can review its details before publishing.</span></div>
+            <button type="button" id="makerFullscreenButton" class="button button-primary maker-fullscreen-outer" aria-pressed="false">⛶ Full screen</button>
+          </div>
+          <iframe id="modMakerFrame" class="mod-maker-frame" src="/mod-maker.html" title="BlockVault built-in Minecraft Bedrock Mod Maker" referrerpolicy="same-origin" allow="fullscreen" allowfullscreen></iframe>
         </section>
 
         <section class="page-view" id="page-upload">
