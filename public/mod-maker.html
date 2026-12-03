@@ -9417,7 +9417,12 @@ render();
     setFullscreenButton(Boolean(document.fullscreenElement));
   });
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || window.parent === window) return;
+    if (event.key !== 'Escape') return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+      return;
+    }
+    if (window.parent === window) return;
     const bridge = window.parent.BlockVaultMaker;
     if (bridge && typeof bridge.exitFullscreen === 'function') bridge.exitFullscreen();
   });

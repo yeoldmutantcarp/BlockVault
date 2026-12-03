@@ -27,6 +27,7 @@ test('the Forge toolbar has its own fullscreen control and receives fullscreen s
   assert.match(maker, /data-action="maker-fullscreen"/);
   assert.match(maker, /window\.parent[^\n]*BlockVaultMaker/);
   assert.match(maker, /blockvault:fullscreen-state/);
+  assert.match(maker, /event\\.key !== 'Escape'/);
 });
 
 test('fullscreen styling expands the embedded Maker to the full viewport', () => {
