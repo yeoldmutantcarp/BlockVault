@@ -9416,6 +9416,11 @@ render();
   document.addEventListener('fullscreenchange', () => {
     setFullscreenButton(Boolean(document.fullscreenElement));
   });
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || window.parent === window) return;
+    const bridge = window.parent.BlockVaultMaker;
+    if (bridge && typeof bridge.exitFullscreen === 'function') bridge.exitFullscreen();
+  });
   const actions = document.querySelector('.top-actions');
   if (actions && !actions.querySelector('[data-action="maker-fullscreen"]')) {
     const fullscreen = document.createElement('button');

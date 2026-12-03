@@ -15,7 +15,7 @@ test('the embedded Maker iframe is explicitly allowed to enter fullscreen', () =
 
 test('the outer BlockVault fullscreen control handles native fullscreen and fallback mode', () => {
   const app = read('public/app.js');
-  assert.match(app, /function toggleMakerFullscreen()/);
+  assert.match(app, /function toggleMakerFullscreen\(\)/);
   assert.match(app, /frame\.requestFullscreen/);
   assert.match(app, /maker-fullscreen-fallback/);
   assert.match(app, /window\.BlockVaultMaker/);
@@ -25,7 +25,7 @@ test('the outer BlockVault fullscreen control handles native fullscreen and fall
 test('the Forge toolbar has its own fullscreen control and receives fullscreen state', () => {
   const maker = read('public/mod-maker.html');
   assert.match(maker, /data-action="maker-fullscreen"/);
-  assert.match(maker, /BlockVaultMaker\.toggleFullscreen/);
+  assert.match(maker, /window\.parent[^\n]*BlockVaultMaker/);
   assert.match(maker, /blockvault:fullscreen-state/);
 });
 

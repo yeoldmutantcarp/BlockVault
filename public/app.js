@@ -882,15 +882,21 @@ function setMakerFullscreenFallback(active) {
   syncMakerFullscreen();
 }
 
-function toggleMakerFullscreen() {
+function exitMakerFullscreen() {
   const frame = $('#modMakerFrame');
   if (!frame) return;
   if (document.fullscreenElement === frame) {
     document.exitFullscreen?.();
     return;
   }
-  if (frame.classList.contains('maker-fullscreen-fallback')) {
-    setMakerFullscreenFallback(false);
+  if (frame.classList.contains('maker-fullscreen-fallback')) setMakerFullscreenFallback(false);
+}
+
+function toggleMakerFullscreen() {
+  const frame = $('#modMakerFrame');
+  if (!frame) return;
+  if (document.fullscreenElement === frame || frame.classList.contains('maker-fullscreen-fallback')) {
+    exitMakerFullscreen();
     return;
   }
   try {
@@ -905,7 +911,10 @@ function toggleMakerFullscreen() {
   }
 }
 
-window.BlockVaultMaker = Object.freeze({ toggleFullscreen: toggleMakerFullscreen });
+window.BlockVaultMaker = Object.freeze({
+  toggleFullscreen: toggleMakerFullscreen,
+  exitFullscreen: exitMakerFullscreen
+});
 
 function receiveMakerPackage(event) {
   const frame = $('#modMakerFrame');
