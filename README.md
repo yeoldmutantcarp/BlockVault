@@ -13,7 +13,7 @@ The production catalogue starts empty. It does not ship with generated creators,
 - Creator profile bios, public creator pages, and creator upload history.
 - Uploads for `.mcpack`, `.mcaddon`, `.mcworld`, and `.zip` packages.
 - Server-side ZIP parsing, archive entry/path checks, compression-ratio limits, Bedrock manifest structure checks for `.mcpack` files and pack folders inside `.mcaddon` bundles, nested `.mcpack` / `.mcworld` checks, and root-level `level.dat` checks for `.mcworld` files.
-- Private pending uploads, administrator approval/rejection/removal, and report handling.
+- Immediate publication of structurally valid package uploads, plus administrator removal and community-report handling.
 - Search, categories, pagination, and newest / downloads / rating sorting.
 - Favorites, one review per user per package, abuse reports, and actual package downloads.
 - Download counters updated after the server completes a file response.
@@ -72,7 +72,7 @@ npm run create-admin
 
 The command asks for a username, email, and password. Password entry is hidden. The account is written directly to the same SQLite database configured by `DATA_DIR` and is assigned the `admin` role. Do not expose the database file or server shell to untrusted users.
 
-Administrators can open **Review queue** after signing in. The administrator workflow lets moderators download a pending package for inspection, approve or reject it, and resolve or dismiss reports. Approval makes a package visible in the public catalogue. Rejection keeps it private and shows the submitter the moderator note. Removing an upload hides it and deletes the stored package file.
+New valid uploads are published immediately after the server finishes its archive and Bedrock-structure checks. There is no manual review step before publication. Administrators can sign in to **Reports & tools** to handle community reports, remove uploads, or review any older pending items left over from before automatic publishing was enabled.
 
 ## Configuration
 
@@ -162,7 +162,7 @@ For a larger public service, move package storage to an object-storage service, 
 
 The upload validator reads ZIP entries without extracting them, limits entry count and total expanded size, rejects unsafe paths and extreme compression ratios, checks the common Bedrock manifest fields (pack name, UUIDs, versions, and module declarations) for `.mcpack` files and folder-based packs inside `.mcaddon` bundles, checks nested `.mcpack` / `.mcworld` archives inside `.mcaddon` bundles, and requires `level.dat` at the archive root for `.mcworld` files. This is structural validation, not Minecraft's own importer or compatibility checker. It does **not** execute or extract uploaded files.
 
-These checks do not prove that a package is harmless, trustworthy, compatible with every Bedrock version, or free of malicious content. BlockVault does not include antivirus or malware scanning. Administrators must inspect files and descriptions before publishing them. Players should only download projects they trust. The SHA-256 value shown on a package page is a file-integrity identifier, not a safety certificate.
+These checks do not prove that a package is harmless, trustworthy, compatible with every Bedrock version, or free of malicious content. BlockVault does not include antivirus or malware scanning, and new uploads are public immediately after structural validation rather than being manually inspected first. Players should only download projects they trust and should report suspicious uploads so administrators can remove them. The SHA-256 value shown on a package page is a file-integrity identifier, not a safety certificate.
 
 ## Community and legal notes
 

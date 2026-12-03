@@ -123,8 +123,9 @@ export function modsRouter({ db, config }) {
         db.prepare(`
           INSERT INTO mods(
             id, owner_id, title, slug, description, category, package_type,
-            original_filename, stored_filename, file_size, sha256, game_version, pack_version
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            original_filename, stored_filename, file_size, sha256, game_version, pack_version,
+            status, published_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', CURRENT_TIMESTAMP)
         `).run(
           id, req.user.id, metadata.title, slug, metadata.description, metadata.category,
           extension, originalFilename, storedFilename, req.file.size, sha256,
@@ -140,12 +141,12 @@ export function modsRouter({ db, config }) {
           id,
           title: metadata.title,
           slug,
-          status: 'pending',
+          status: 'published',
           packageType: extension,
           fileSize: req.file.size,
           createdAt: new Date().toISOString(),
         },
-        message: 'Upload received. It is waiting for moderator review before appearing publicly.',
+        message: 'Upload published. It is now visible in the public catalogue.',
       });
     } catch (error) {
       removeFile(temporaryPath);

@@ -27,7 +27,7 @@ function uploadPackage(agent, token, archive, title = 'Test Add-on', filename = 
     .attach('package', archive, { filename, contentType: 'application/octet-stream' });
 }
 
-test('only valid ZIP add-on packages are accepted; uploads remain pending until moderated', async () => {
+test('valid package uploads are published immediately and publicly downloadable', async () => {
   const environment = await testEnvironment();
   try {
     const owner = request.agent(environment.app);
@@ -37,18 +37,16 @@ test('only valid ZIP add-on packages are accepted; uploads remain pending until 
 
     const archive = createZip({ 'manifest.json': createBedrockManifest('Test Add-on') });
     const created = await uploadPackage(owner, token, archive).expect(201);
-    assert.equal(created.body.item.status, 'pending');
-    assert.equal((await owner.get('/api/mods').expect(200)).body.pagination.total, 0);
+    assert.equal(created.body.item.status, 'published');
+    assert.match(created.body.message, /published/i);
+    assert.equal((await owner.get('/api/mods').expect(200)).body.pagination.total, 1);
     const mine = await owner.get('/api/mods/mine').expect(200);
     assert.equal(mine.body.items.length, 1);
-    assert.equal(mine.body.items[0].status, 'pending');
+    assert.equal(mine.body.items[0].status, 'published');
 
-    environment.app.locals.db.prepare("UPDATE users SET role = 'admin' WHERE username = ?").run('PackageOwner');
-    const detail = await owner.get(`/api/mods/${created.body.item.id}`).expect(200);
-    assert.equal(detail.body.item.status, 'pending');
-    const adminToken = (await owner.get('/api/bootstrap')).body.csrfToken;
-    await owner.patch(`/api/admin/mods/${created.body.item.id}/moderate`)
-      .set('x-csrf-token', adminToken).send({ action: 'approve', note: 'Automated integration test approval.' }).expect(200);
+    const visitor = request.agent(environment.app);
+    const detail = await visitor.get(`/api/mods/${created.body.item.id}`).expect(200);
+    assert.equal(detail.body.item.status, 'published');
 
     const publicList = await owner.get('/api/mods').expect(200);
     assert.equal(publicList.body.pagination.total, 1);

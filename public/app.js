@@ -306,8 +306,8 @@ async function loadExplore() {
     if (!result.items.length) {
       const title = state.search || state.category ? 'No matching uploads' : 'No published uploads yet';
       const description = state.search || state.category
-        ? 'Try another search or category. This catalogue only lists packages that creators have uploaded and moderators have approved.'
-        : 'The library is empty because no projects have been published yet. Create an account and submit the first real package for review.';
+        ? 'Try another search or category. This catalogue lists valid packages as soon as creators upload them.'
+        : 'The library is empty because no projects have been published yet. Create an account and publish the first community package.';
       host.append(emptyState(title, description, state.user ? 'Upload a project' : 'Create an account', state.user ? 'upload' : 'register'));
     } else {
       for (const item of result.items) host.append(createCard(item));
@@ -385,7 +385,7 @@ async function loadMine() {
     const result = await api('/api/mods/mine');
     clear(host);
     if (!result.items.length) {
-      host.append(emptyState('You have not uploaded anything', 'Your submitted projects will appear here with their moderation status.', 'Upload your first project', 'upload'));
+      host.append(emptyState('You have not uploaded anything', 'Your published projects will appear here with their download and status details.', 'Upload your first project', 'upload'));
       return;
     }
     for (const item of result.items) {
@@ -662,14 +662,14 @@ async function submitUpload(event) {
     setText('#selectedFile', '');
     hide($('#selectedFile'));
     setFeedback('#uploadFeedback', result.message);
-    toast('Project submitted for review.');
+    toast('Project published and is now visible to everyone!');
     loadMine();
     setPage('mine');
   } catch (error) {
     setFeedback('#uploadFeedback', error.message, true);
   } finally {
     submit.disabled = false;
-    setText('#uploadSubmit', 'Submit for review →');
+    setText('#uploadSubmit', 'Publish project →');
   }
 }
 
@@ -766,7 +766,7 @@ async function loadAdmin() {
       $('#adminStats').append(tile);
     }
     clear(queue);
-    if (!pending.items.length) queue.append(emptyState('The moderation queue is clear', 'New community uploads will appear here after they are submitted.'));
+    if (!pending.items.length) queue.append(emptyState('No older uploads are waiting for review', 'New uploads are published automatically. Community reports still appear below.'));
     for (const item of pending.items) queue.append(createAdminModRow(item));
 
     clear(reports);

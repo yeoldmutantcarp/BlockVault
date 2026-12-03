@@ -32,14 +32,14 @@
 
       <div class="sidebar-section admin-nav hidden" id="adminNav">
         <p class="section-label">MODERATION</p>
-        <button class="nav-link" data-page="admin"><span class="nav-symbol">⚑</span> Review queue</button>
+        <button class="nav-link" data-page="admin"><span class="nav-symbol">⚑</span> Reports &amp; tools</button>
       </div>
 
       <div class="sidebar-bottom">
         <div class="sidebar-note">
           <span class="note-mark">◇</span>
           <strong>Made for creators.</strong>
-          <p>Share Bedrock projects with the community. Uploads are reviewed before they appear publicly.</p>
+          <p>Share Bedrock projects with the community. Valid uploads appear publicly as soon as the package checks pass.</p>
         </div>
         <a class="sidebar-footer" href="https://www.minecraft.net/" target="_blank" rel="noreferrer">Minecraft official site ↗</a>
         <span class="sidebar-version">BlockVault · self-hosted community</span>
@@ -112,7 +112,7 @@
         </section>
 
         <section class="page-view" id="page-upload">
-          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>Upload a project</h1><p>Share a Bedrock package with the community. New uploads enter the moderation queue before publishing.</p></div>
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>Upload a project</h1><p>Share a Bedrock package with the community. Once its archive checks pass, it is published immediately.</p></div>
           <div class="form-layout">
             <form id="uploadForm" class="panel form-panel">
               <div class="form-section-title"><span class="step-number">01</span><div><h2>Project details</h2><p>Tell players what your upload does.</p></div></div>
@@ -136,19 +136,19 @@
               </label>
               <p class="form-hint" id="uploadLimitText">Package files are checked as ZIP archives. Upload size limit is set by the site administrator.</p>
               <label class="check-row"><input type="checkbox" id="rightsConfirm" required><span>I created this project or have permission to share this file. I have checked that the upload does not contain malware or content that breaks the community rules.</span></label>
-              <button class="button button-primary button-wide" type="submit" id="uploadSubmit">Submit for review <span>→</span></button>
+              <button class="button button-primary button-wide" type="submit" id="uploadSubmit">Publish project <span>→</span></button>
               <div class="form-feedback" id="uploadFeedback" role="status"></div>
             </form>
             <aside class="panel side-info-panel">
               <div class="info-icon">i</div><h3>Before you upload</h3>
-              <ul><li>Only upload files you own or have permission to distribute.</li><li>Use an accurate title and describe what the package changes.</li><li>Do not include executables, password-protected archives or unrelated files.</li><li>Uploads stay private until a moderator approves them.</li></ul>
+              <ul><li>Only upload files you own or have permission to distribute.</li><li>Use an accurate title and describe what the package changes.</li><li>Do not include executables, password-protected archives or unrelated files.</li><li>Valid uploads become public immediately. They are not manually reviewed before publication.</li></ul>
               <div class="info-callout"><strong>Important</strong><p>BlockVault checks the archive structure and file paths. That does not prove that a mod is safe, compatible or malware-free. Players should only download content they trust.</p></div>
             </aside>
           </div>
         </section>
 
         <section class="page-view" id="page-mine">
-          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>My uploads</h1><p>Track moderation status and manage the projects you have submitted.</p></div>
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">CREATOR STUDIO</div><h1>My uploads</h1><p>Track the publication status and manage the projects you have shared.</p></div>
           <div id="mineList" class="stack-list"></div>
         </section>
 
@@ -168,9 +168,9 @@
 
         <section class="page-view" id="page-creator" aria-live="polite"></section>
         <section class="page-view" id="page-admin">
-          <div class="page-intro"><div class="eyebrow muted-eyebrow">SITE MANAGEMENT</div><h1>Moderation queue</h1><p>Review submitted package files before making them public.</p></div>
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">SITE MANAGEMENT</div><h1>Site management</h1><p>Handle community reports and any older uploads that are still awaiting review.</p></div>
           <div class="admin-stats" id="adminStats"></div>
-          <div class="section-heading-row"><div><h2>Pending uploads</h2><p class="section-subtitle">Check the file and description before approving.</p></div><button class="button button-outline" id="refreshAdmin">Refresh queue</button></div>
+          <div class="section-heading-row"><div><h2>Older pending uploads</h2><p class="section-subtitle">New valid uploads are already published automatically.</p></div><button class="button button-outline" id="refreshAdmin">Refresh queue</button></div>
           <div id="adminQueue" class="stack-list"></div>
           <div class="section-heading-row admin-reports-heading"><div><h2>Open reports</h2><p class="section-subtitle">Community-submitted reports about published uploads.</p></div></div>
           <div id="adminReports" class="stack-list"></div>
