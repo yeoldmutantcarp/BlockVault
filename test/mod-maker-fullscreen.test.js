@@ -35,4 +35,6 @@ test('fullscreen styling expands the embedded Maker to the full viewport', () =>
   assert.match(css, /\.mod-maker-frame:fullscreen/);
   assert.match(css, /\.maker-fullscreen-fallback/);
   assert.match(css, /body\.maker-fullscreen-active/);
+  assert.match(maker, /forge-mobile-code-layout-fix/);
+  assert.match(maker, /code-toolbar > div:last-child/);
 });

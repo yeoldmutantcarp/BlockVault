@@ -1681,6 +1681,27 @@ button { cursor: pointer; }
 }
 </style>
 
+<style id="forge-mobile-code-layout-fix">
+@media (max-width: 600px) {
+  .code-layout > div { min-width: 0; }
+  .code-toolbar { flex-wrap: wrap; align-items: flex-start; }
+  .code-toolbar > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .code-toolbar > div:last-child {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .code-toolbar > div:last-child .btn { flex: 1 1 auto; }
+  .code-area { width: 100%; min-width: 0; max-width: 100%; }
+}
+</style>
 </head>
 <body>
 <div class="app">
