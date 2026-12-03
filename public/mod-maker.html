@@ -1702,6 +1702,7 @@ button { cursor: pointer; }
   .code-area { width: 100%; min-width: 0; max-width: 100%; }
 }
 </style>
+<link rel="stylesheet" href="/forge-refresh.css?v=20261204">
 </head>
 <body>
 <div class="app">
@@ -9408,44 +9409,86 @@ render();
   function setFullscreenButton(active) {
     const button = document.querySelector('[data-action="maker-fullscreen"]');
     if (!button) return;
-    button.textContent = active ? '↙ Exit full screen' : '⛶ Full screen';
-    button.setAttribute('aria-pressed', String(Boolean(active)));
+    const isActive = Boolean(active);
+    button.textContent = isActive ? '↙ Exit full screen' : '⛶ Full screen';
+    button.setAttribute('aria-pressed', String(isActive));
   }
-  function toggleMakerFullscreen() {
-    try {
-      const bridge = window.parent !== window ? window.parent.BlockVaultMaker : null;
-      if (bridge && typeof bridge.toggleFullscreen === 'function') {
-        bridge.toggleFullscreen();
-        return;
-      }
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.();
-        return;
-      }
-      const target = window.frameElement || document.documentElement;
-      const request = target.requestFullscreen || target.webkitRequestFullscreen;
-      if (request) {
-        const result = request.call(target, { navigationUI: 'hide' });
-        if (result?.catch) result.catch(() => toast('Full screen is blocked by this browser.'));
-      } else {
-        toast('Full screen is not supported by this browser.');
-      }
-    } catch (error) {
-      toast('Could not open full screen: ' + (error.message || 'browser restriction'));
+  function announceFullscreenState() {
+    const active = Boolean(document.fullscreenElement);
+    setFullscreenButton(active);
+    if (window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'blockvault:fullscreen-state', active }, window.location.origin);
+      } catch { /* The parent may be navigating. */ }
     }
   }
-  document.addEventListener('fullscreenchange', () => {
-    setFullscreenButton(Boolean(document.fullscreenElement));
-  });
+  function toggleMakerFullscreen() {
+    const button = document.querySelector('[data-action="maker-fullscreen"]');
+    const active = Boolean(document.fullscreenElement) || button?.getAttribute('aria-pressed') === 'true';
+    if (active) {
+      if (document.fullscreenElement) {
+        const result = document.exitFullscreen?.();
+        result?.catch?.((error) => toast('Could not exit fullscreen: ' + (error.message || 'browser restriction')));
+      } else if (window.parent !== window) {
+        try { window.parent.BlockVaultMaker?.exitFullscreen?.(); }
+        catch { toast('Use Escape to leave the expanded editor view.'); }
+      } else {
+        document.documentElement.classList.remove('forge-fullscreen-fallback');
+        setFullscreenButton(false);
+      }
+      return;
+    }
+
+    // Use this document's Fullscreen API inside the user-activated click handler.
+    try {
+      const requestFullscreen = document.documentElement.requestFullscreen
+        || document.documentElement.webkitRequestFullscreen;
+      if (typeof requestFullscreen !== 'function') {
+        if (window.parent !== window && window.parent.BlockVaultMaker?.enterFallback) {
+          window.parent.BlockVaultMaker.enterFallback();
+          toast('Using expanded editor view because native fullscreen is unavailable.');
+        } else {
+          document.documentElement.classList.add('forge-fullscreen-fallback');
+          setFullscreenButton(true);
+        }
+        return;
+      }
+      const result = requestFullscreen.call(document.documentElement, { navigationUI: 'hide' });
+      if (result?.catch) {
+        result.catch((error) => {
+          if (window.parent !== window && window.parent.BlockVaultMaker?.enterFallback) {
+            window.parent.BlockVaultMaker.enterFallback();
+          } else {
+            document.documentElement.classList.add('forge-fullscreen-fallback');
+          }
+          setFullscreenButton(true);
+          toast('Native fullscreen was blocked; expanded editor view is active. ' + (error.message || ''));
+        });
+      }
+    } catch (error) {
+      if (window.parent !== window && window.parent.BlockVaultMaker?.enterFallback) {
+        window.parent.BlockVaultMaker.enterFallback();
+      } else {
+        document.documentElement.classList.add('forge-fullscreen-fallback');
+      }
+      setFullscreenButton(true);
+      toast('Fullscreen was unavailable; expanded editor view is active. ' + (error.message || ''));
+    }
+  }
+  document.addEventListener('fullscreenchange', announceFullscreenState);
+  document.addEventListener('webkitfullscreenchange', announceFullscreenState);
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (document.fullscreenElement) {
       document.exitFullscreen?.();
       return;
     }
-    if (window.parent === window) return;
-    const bridge = window.parent.BlockVaultMaker;
-    if (bridge && typeof bridge.exitFullscreen === 'function') bridge.exitFullscreen();
+    const button = document.querySelector('[data-action="maker-fullscreen"]');
+    if (button?.getAttribute('aria-pressed') === 'true' && window.parent !== window) {
+      try { window.parent.BlockVaultMaker?.exitFullscreen?.(); } catch { /* no-op */ }
+    }
+    document.documentElement.classList.remove('forge-fullscreen-fallback');
+    setFullscreenButton(false);
   });
   const actions = document.querySelector('.top-actions');
   if (actions && !actions.querySelector('[data-action="maker-fullscreen"]')) {

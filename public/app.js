@@ -860,66 +860,140 @@ async function copyProfileLink() {
   }
 }
 
+let makerFullscreenPortal = null;
+let makerFullscreenPlaceholder = null;
+let makerFullscreenChildDocument = null;
+
+function makerNativeFullscreenActive(frame) {
+  if (!frame) return false;
+  if (document.fullscreenElement === frame) return true;
+  try { return Boolean(frame.contentDocument?.fullscreenElement); }
+  catch { return false; }
+}
+
+function updateMakerFullscreenButtons(active) {
+  const isActive = Boolean(active);
+  const button = $('#makerFullscreenButton');
+  if (!button) return;
+  button.textContent = isActive ? '↙ Exit full screen' : '⛶ Full screen';
+  button.setAttribute('aria-pressed', String(isActive));
+  button.setAttribute('aria-label', isActive ? 'Exit full screen Mod Maker' : 'Open Mod Maker full screen');
+}
+
 function syncMakerFullscreen() {
   const frame = $('#modMakerFrame');
   if (!frame) return;
-  const active = document.fullscreenElement === frame || frame.classList.contains('maker-fullscreen-fallback');
-  const button = $('#makerFullscreenButton');
-  if (button) {
-    button.textContent = active ? '↙ Exit full screen' : '⛶ Full screen';
-    button.setAttribute('aria-pressed', String(active));
-  }
+  const active = makerNativeFullscreenActive(frame) || Boolean(makerFullscreenPortal);
+  updateMakerFullscreenButtons(active);
   try {
     frame.contentWindow?.postMessage({ type: 'blockvault:fullscreen-state', active }, window.location.origin);
-  } catch { /* the maker may still be loading */ }
+  } catch { /* The iframe may still be navigating. */ }
 }
 
 function setMakerFullscreenFallback(active) {
   const frame = $('#modMakerFrame');
   if (!frame) return;
-  frame.classList.toggle('maker-fullscreen-fallback', active);
-  document.body.classList.toggle('maker-fullscreen-active', active);
+  if (active && !makerFullscreenPortal) {
+    if (!frame.parentNode) return;
+    makerFullscreenPlaceholder = document.createComment('BlockVault Mod Maker position');
+    frame.parentNode.insertBefore(makerFullscreenPlaceholder, frame);
+    makerFullscreenPortal = document.createElement('div');
+    makerFullscreenPortal.className = 'maker-fullscreen-portal';
+    makerFullscreenPortal.setAttribute('role', 'region');
+    makerFullscreenPortal.setAttribute('aria-label', 'Fullscreen Mod Maker');
+    document.body.append(makerFullscreenPortal);
+    makerFullscreenPortal.append(frame);
+  } else if (!active && makerFullscreenPortal) {
+    if (makerFullscreenPlaceholder?.parentNode) {
+      makerFullscreenPlaceholder.parentNode.insertBefore(frame, makerFullscreenPlaceholder);
+    }
+    makerFullscreenPlaceholder?.remove();
+    makerFullscreenPortal.remove();
+    makerFullscreenPortal = null;
+    makerFullscreenPlaceholder = null;
+  }
+  document.body.classList.toggle('maker-fullscreen-active', Boolean(makerFullscreenPortal));
   syncMakerFullscreen();
 }
 
 function exitMakerFullscreen() {
   const frame = $('#modMakerFrame');
   if (!frame) return;
-  if (document.fullscreenElement === frame) {
-    document.exitFullscreen?.();
+  if (makerFullscreenPortal) {
+    setMakerFullscreenFallback(false);
     return;
   }
-  if (frame.classList.contains('maker-fullscreen-fallback')) setMakerFullscreenFallback(false);
+  if (document.fullscreenElement) {
+    const result = document.exitFullscreen?.();
+    result?.catch?.(() => {});
+    return;
+  }
+  try {
+    const childDocument = frame.contentDocument;
+    if (childDocument?.fullscreenElement) {
+      const result = childDocument.exitFullscreen?.();
+      result?.catch?.(() => {});
+      return;
+    }
+  } catch { /* The embedded document may still be loading. */ }
+  syncMakerFullscreen();
 }
 
 function toggleMakerFullscreen() {
   const frame = $('#modMakerFrame');
   if (!frame) return;
-  if (document.fullscreenElement === frame || frame.classList.contains('maker-fullscreen-fallback')) {
+  if (makerNativeFullscreenActive(frame) || makerFullscreenPortal) {
     exitMakerFullscreen();
     return;
   }
+  // Called synchronously from the click handler to preserve browser user activation.
   try {
     if (typeof frame.requestFullscreen !== 'function') {
       setMakerFullscreenFallback(true);
+      toast('Native fullscreen is unavailable; using the expanded editor view.', 'error');
       return;
     }
     const request = frame.requestFullscreen({ navigationUI: 'hide' });
-    if (request?.catch) request.catch(() => setMakerFullscreenFallback(true));
-  } catch {
+    if (request?.catch) {
+      request.catch((error) => {
+        setMakerFullscreenFallback(true);
+        toast('Browser fullscreen was blocked; expanded editor view is active. ' + (error?.message || ''), 'error');
+      });
+    }
+  } catch (error) {
     setMakerFullscreenFallback(true);
+    toast('Browser fullscreen was unavailable; expanded editor view is active. ' + (error?.message || ''), 'error');
   }
+}
+
+function attachMakerFullscreenListeners() {
+  const frame = $('#modMakerFrame');
+  if (!frame) return;
+  try {
+    const childDocument = frame.contentDocument;
+    if (!childDocument || childDocument === makerFullscreenChildDocument) return;
+    makerFullscreenChildDocument = childDocument;
+    childDocument.addEventListener('fullscreenchange', syncMakerFullscreen);
+    childDocument.addEventListener('webkitfullscreenchange', syncMakerFullscreen);
+    syncMakerFullscreen();
+  } catch { /* Same-origin checks prevent binding to an unexpected document. */ }
 }
 
 window.BlockVaultMaker = Object.freeze({
   toggleFullscreen: toggleMakerFullscreen,
-  exitFullscreen: exitMakerFullscreen
+  exitFullscreen: exitMakerFullscreen,
+  enterFallback: () => setMakerFullscreenFallback(true),
+  syncFullscreen: syncMakerFullscreen
 });
 
 function receiveMakerPackage(event) {
   const frame = $('#modMakerFrame');
   if (!frame || event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
   const data = event.data;
+  if (data?.type === 'blockvault:fullscreen-state') {
+    updateMakerFullscreenButtons(Boolean(data.active) || Boolean(makerFullscreenPortal));
+    return;
+  }
   if (!data || data.type !== 'blockvault:forge-package' || !(data.packageBlob instanceof Blob)) return;
   const maxBytes = state.maxUploadBytes || 50 * 1024 * 1024;
   if (data.packageBlob.size < 22) { toast('The generated package is empty or incomplete.', 'error'); return; }
@@ -956,10 +1030,11 @@ function bindEvents() {
   $('#uploadForm').addEventListener('submit', submitUpload);
   $('#makerFullscreenButton')?.addEventListener('click', toggleMakerFullscreen);
   document.addEventListener('fullscreenchange', syncMakerFullscreen);
+  document.addEventListener('webkitfullscreenchange', syncMakerFullscreen);
+  $('#modMakerFrame')?.addEventListener('load', attachMakerFullscreenListeners);
+  attachMakerFullscreenListeners();
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && $('#modMakerFrame')?.classList.contains('maker-fullscreen-fallback')) {
-      setMakerFullscreenFallback(false);
-    }
+    if (event.key === 'Escape' && makerFullscreenPortal) exitMakerFullscreen();
   });
   window.addEventListener('message', receiveMakerPackage);
   $('#packageFile').addEventListener('change', () => { state.pendingMakerFile = null; updateSelectedFile(); });

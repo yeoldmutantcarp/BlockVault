@@ -13,29 +13,39 @@ test('the embedded Maker iframe is explicitly allowed to enter fullscreen', () =
   assert.match(html, /id="modMakerFrame"[^>]*allow="fullscreen"[^>]*allowfullscreen/);
 });
 
-test('the outer BlockVault fullscreen control handles native fullscreen and fallback mode', () => {
+test('the parent fullscreen fallback moves the iframe into a body-level portal', () => {
   const app = read('public/app.js');
-  assert.match(app, /function toggleMakerFullscreen\(\)/);
-  assert.match(app, /frame\.requestFullscreen/);
-  assert.match(app, /maker-fullscreen-fallback/);
-  assert.match(app, /window\.BlockVaultMaker/);
-  assert.match(app, /fullscreenchange/);
+  const css = read('public/visual-refresh.css');
+  assert.match(app, /function setMakerFullscreenFallback\(active\)/);
+  assert.match(app, /document\.body\.append\(makerFullscreenPortal\)/);
+  assert.match(app, /makerFullscreenPlaceholder\.parentNode\.insertBefore\(frame, makerFullscreenPlaceholder\)/);
+  assert.match(app, /frame\.requestFullscreen\(\{ navigationUI: 'hide' \}\)/);
+  assert.match(css, /\.maker-fullscreen-portal\s*\{[^}]*position:\s*fixed/s);
+  assert.match(css, /\.maker-fullscreen-portal\s*>\s*\.mod-maker-frame/);
 });
 
-test('the Forge toolbar has its own fullscreen control and receives fullscreen state', () => {
+test('Forge Studio requests fullscreen from its own document in the click handler', () => {
   const maker = read('public/mod-maker.html');
-  assert.match(maker, /data-action="maker-fullscreen"/);
-  assert.match(maker, /window\.parent[^\n]*BlockVaultMaker/);
+  assert.match(maker, /document\.documentElement\.requestFullscreen/);
   assert.match(maker, /blockvault:fullscreen-state/);
-  assert.ok(maker.includes("event.key !== 'Escape'"));
+  assert.match(maker, /window\.parent\.BlockVaultMaker\?\.enterFallback/);
+  assert.match(maker, /event\.key !== 'Escape'/);
 });
 
-test('fullscreen and mobile styling work across the full embedded Maker', () => {
-  const css = read('public/styles.css');
+test('parent and child synchronize state with strict source and origin checks', () => {
+  const app = read('public/app.js');
   const maker = read('public/mod-maker.html');
-  assert.match(css, /\.mod-maker-frame:fullscreen/);
-  assert.match(css, /\.maker-fullscreen-fallback/);
-  assert.match(css, /body\.maker-fullscreen-active/);
-  assert.match(maker, /forge-mobile-code-layout-fix/);
-  assert.match(maker, /code-toolbar > div:last-child/);
+  assert.match(app, /childDocument\.addEventListener\('fullscreenchange', syncMakerFullscreen\)/);
+  assert.match(app, /event\.origin !== window\.location\.origin/);
+  assert.match(app, /event\.source !== frame\.contentWindow/);
+  assert.match(app, /makerFullscreenPortal\) exitMakerFullscreen\(\)/);
+  assert.match(maker, /document\.addEventListener\('fullscreenchange', announceFullscreenState\)/);
+});
+
+test('the visual refresh stylesheets are loaded after the originals', () => {
+  const index = read('public/index.html');
+  const maker = read('public/mod-maker.html');
+  assert.match(index, /visual-refresh\.css/);
+  assert.match(maker, /forge-refresh\.css/);
+  assert.match(read('public/forge-refresh.css'), /\.code-layout/);
 });
