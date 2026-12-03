@@ -43,8 +43,11 @@ test('registration rejects duplicate usernames and missing CSRF tokens', async (
       password: 'another correct horse battery 43',
       acceptedRules: true,
     };
-    await agent.post('/api/auth/register').set('x-csrf-token', token).send(details).expect(201);
-    await agent.post('/api/auth/register').set('x-csrf-token', token)
+    const registration = await agent.post('/api/auth/register')
+      .set('x-csrf-token', token).send(details).expect(201);
+    // Registration regenerates the session, so all subsequent writes must use
+    // the newly issued token rather than the pre-registration bootstrap token.
+    await agent.post('/api/auth/register').set('x-csrf-token', registration.body.csrfToken)
       .send({ ...details, email: 'different@example.test' }).expect(409);
     await agent.post('/api/auth/logout').expect(403);
   } finally {
