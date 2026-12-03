@@ -1,5 +1,12 @@
 # BlockVault
 
+## Built-in Mod Maker
+
+BlockVault includes a browser-based Minecraft Bedrock and Education add-on studio at **Built-in Mod Maker**. It provides editors for project settings, blocks, items, entities, recipes, functions, loot tables, spawn rules, trade tables, textures, models, animations, particles, sounds, localization, Script API source and generated pack files. It also includes project backup/import, validation, and `.mcaddon` / `.mcpack` export.
+
+Use **Publish to BlockVault** inside the maker to transfer the generated `.mcaddon` into the normal upload form. Review the metadata and confirm distribution rights before publishing. The server validates the archive structure; publication is immediate after those checks and does not include manual code review or malware scanning.
+
+
 BlockVault is a self-hosted community catalogue for sharing **Minecraft Bedrock Edition** add-on packages. It is a full-stack application, not a static mock-up: the browser UI calls an Express API, accounts and metadata are stored in SQLite, sessions are persisted, and package files are kept on the server's data volume.
 
 The production catalogue starts empty. It does not ship with generated creators, sample mods, invented reviews, placeholder download totals, or seeded accounts.

@@ -166,6 +166,24 @@ export function createApp(options = {}) {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found.' }));
 
   const publicDir = path.join(config.rootDir, 'public');
+  app.get('/mod-maker.html', (_req, res, next) => {
+    res.setHeader('Content-Security-Policy', [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "connect-src 'self'",
+      "font-src 'self' data:",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+      "img-src 'self' data: blob:",
+      "media-src 'self' data: blob:",
+      "object-src 'none'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+    ].join('; '));
+    res.sendFile(path.join(publicDir, 'mod-maker.html'), (error) => {
+      if (error) next(error);
+    });
+  });
   app.use(express.static(publicDir, {
     etag: true,
     maxAge: config.isProduction ? '1h' : 0,

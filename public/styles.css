@@ -414,3 +414,34 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Built-in BlockVault Mod Maker */
+.maker-connection-note {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 13px;
+  padding: 13px 16px;
+  border: 1px solid rgba(165, 240, 110, .23);
+  border-radius: 12px;
+  background: linear-gradient(105deg, rgba(40, 76, 48, .42), rgba(22, 37, 29, .72));
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.maker-connection-note strong { color: var(--mint); font-size: 12px; }
+.mod-maker-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 205px);
+  min-height: 760px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: #0b1117;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 760px) {
+  .mod-maker-frame { height: calc(100vh - 180px); min-height: 720px; border-radius: 12px; }
+  .maker-connection-note { font-size: 11px; }
+}

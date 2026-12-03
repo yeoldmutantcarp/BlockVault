@@ -5,6 +5,8 @@ const state = {
   csrfToken: '',
   categories: [],
   page: 'explore',
+  pendingMakerFile: null,
+  maxUploadBytes: 0,
   category: '',
   search: '',
   sort: 'newest',
@@ -159,7 +161,7 @@ function setPage(page) {
   $$('.page-view').forEach((view) => view.classList.toggle('active', view.id === `page-${page}`));
   $$('.nav-link').forEach((link) => link.classList.toggle('active', link.dataset.page === page));
   const labels = {
-    explore: 'EXPLORE', categories: 'CATEGORIES', upload: 'UPLOAD PROJECT',
+    explore: 'EXPLORE', categories: 'CATEGORIES', maker: 'BUILT-IN MOD MAKER', upload: 'UPLOAD PROJECT',
     mine: 'MY UPLOADS', favorites: 'SAVED UPLOADS', profile: 'YOUR PROFILE', admin: 'MODERATION', creator: 'CREATOR PAGE',
   };
   setText('#currentCrumb', labels[page] || page.toUpperCase());
@@ -642,7 +644,7 @@ async function openCreator(username) {
 async function submitUpload(event) {
   event.preventDefault();
   const form = $('#uploadForm');
-  const file = $('#packageFile').files[0];
+  const file = state.pendingMakerFile || $('#packageFile').files[0];
   if (!file) return setFeedback('#uploadFeedback', 'Choose a package file first.', true);
   if (!$('#rightsConfirm').checked) return setFeedback('#uploadFeedback', 'Confirm that you have permission to share this upload.', true);
   const submit = $('#uploadSubmit');
@@ -659,6 +661,7 @@ async function submitUpload(event) {
   try {
     const result = await api('/api/mods/upload', { method: 'POST', body });
     form.reset();
+    state.pendingMakerFile = null;
     setText('#selectedFile', '');
     hide($('#selectedFile'));
     setFeedback('#uploadFeedback', result.message);
@@ -857,6 +860,35 @@ async function copyProfileLink() {
   }
 }
 
+function receiveMakerPackage(event) {
+  const frame = $('#modMakerFrame');
+  if (!frame || event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
+  const data = event.data;
+  if (!data || data.type !== 'blockvault:forge-package' || !(data.packageBlob instanceof Blob)) return;
+  const maxBytes = state.maxUploadBytes || 50 * 1024 * 1024;
+  if (data.packageBlob.size < 22) { toast('The generated package is empty or incomplete.', 'error'); return; }
+  if (data.packageBlob.size > maxBytes) {
+    toast(`The generated package is larger than BlockVault's ${readableBytes(maxBytes)} upload limit.`, 'error');
+    return;
+  }
+  let filename = String(data.filename || 'minecraft-addon.mcaddon').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+  if (!/\.mcaddon$/i.test(filename)) filename = filename.replace(/\.[^.]*$/, '') + '.mcaddon';
+  state.pendingMakerFile = new File([data.packageBlob], filename, { type: 'application/octet-stream', lastModified: Date.now() });
+  const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
+  const title = String(meta.title || 'My Minecraft Add-on').trim().slice(0, 90);
+  const description = String(meta.description || '').trim().slice(0, 5000);
+  $('#uploadTitle').value = title.length >= 3 ? title : 'My Minecraft Add-on';
+  $('#uploadDescription').value = description.length >= 20 ? description : 'A Minecraft Bedrock add-on created with BlockVault Forge.';
+  $('#uploadCategory').value = 'Add-ons';
+  $('#uploadGameVersion').value = String(meta.gameVersion || '').slice(0, 60);
+  $('#uploadPackVersion').value = String(meta.packVersion || '1.0.0').slice(0, 40);
+  $('#rightsConfirm').checked = false;
+  updateSelectedFile();
+  setFeedback('#uploadFeedback', 'Generated .mcaddon received from the built-in Mod Maker. Review the details and confirm you have permission to share it before publishing.');
+  setPage('upload');
+  toast('Mod Maker package added to the upload form.');
+}
+
 function bindEvents() {
   $$('[data-page]').forEach((node) => node.addEventListener('click', () => setPage(node.dataset.page)));
   $('#loginButton').addEventListener('click', () => openAuth('login'));
@@ -866,7 +898,8 @@ function bindEvents() {
   $('#logoutButton').addEventListener('click', signOut);
   $('#accountChip').addEventListener('click', () => $('#accountDropdown').classList.toggle('hidden'));
   $('#uploadForm').addEventListener('submit', submitUpload);
-  $('#packageFile').addEventListener('change', updateSelectedFile);
+  window.addEventListener('message', receiveMakerPackage);
+  $('#packageFile').addEventListener('change', () => { state.pendingMakerFile = null; updateSelectedFile(); });
   $('#dropzone').addEventListener('dragover', (event) => {
     event.preventDefault();
     $('#dropzone').classList.add('dragging');
@@ -876,6 +909,7 @@ function bindEvents() {
     event.preventDefault();
     $('#dropzone').classList.remove('dragging');
     if (event.dataTransfer.files.length) {
+      state.pendingMakerFile = null;
       $('#packageFile').files = event.dataTransfer.files;
       updateSelectedFile();
     }
@@ -914,7 +948,7 @@ function bindEvents() {
 }
 
 function updateSelectedFile() {
-  const file = $('#packageFile').files[0];
+  const file = state.pendingMakerFile || $('#packageFile').files[0];
   const node = $('#selectedFile');
   if (!file) {
     hide(node);
@@ -940,6 +974,7 @@ async function boot() {
     state.user = bootstrap.user;
     state.csrfToken = bootstrap.csrfToken;
     state.categories = bootstrap.categories;
+    state.maxUploadBytes = bootstrap.maxUploadBytes;
     updateAccountUI();
     createCategoryPills();
     const categorySelect = $('#uploadCategory');

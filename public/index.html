@@ -27,6 +27,7 @@
         <p class="section-label">YOUR LIBRARY</p>
         <button class="nav-link auth-required" data-page="favorites"><span class="nav-symbol">♡</span> Saved uploads</button>
         <button class="nav-link auth-required" data-page="mine"><span class="nav-symbol">▤</span> My uploads</button>
+        <button class="nav-link" data-page="maker"><span class="nav-symbol">⚒</span> Built-in Mod Maker</button>
         <button class="nav-link auth-required" data-page="upload"><span class="nav-symbol">＋</span> Upload a project</button>
       </div>
 
@@ -77,6 +78,7 @@
               <div class="hero-actions">
                 <button class="button button-primary" data-page="categories">Browse categories <span>↗</span></button>
                 <button class="button button-outline" data-page="upload">Share your project <span>＋</span></button>
+                <button class="button button-outline" data-page="maker">Open Mod Maker <span>⚒</span></button>
               </div>
             </div>
             <div class="hero-art" aria-hidden="true">
@@ -109,6 +111,12 @@
         <section class="page-view" id="page-categories">
           <div class="page-intro"><div class="eyebrow muted-eyebrow">FIND YOUR BUILD</div><h1>Browse categories</h1><p>Choose a project type to explore matching community uploads.</p></div>
           <div id="categoryGrid" class="category-grid"></div>
+        </section>
+
+        <section class="page-view" id="page-maker">
+          <div class="page-intro"><div class="eyebrow muted-eyebrow">BUILT INTO BLOCKVAULT</div><h1>Mod Maker</h1><p>Create Bedrock and Education add-ons with visual editors for blocks, items, entities, recipes, textures, models, animations, particles, sounds, loot, trades and scripts. Your draft is saved in this browser.</p></div>
+          <div class="maker-connection-note"><strong>Publish directly to BlockVault</strong><span>Use “Publish to BlockVault” inside the maker when your add-on is ready. The generated .mcaddon is transferred to the upload form so you can review its details before publishing.</span></div>
+          <iframe id="modMakerFrame" class="mod-maker-frame" src="/mod-maker.html" title="BlockVault built-in Minecraft Bedrock Mod Maker" referrerpolicy="same-origin"></iframe>
         </section>
 
         <section class="page-view" id="page-upload">
